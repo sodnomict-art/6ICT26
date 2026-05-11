@@ -3,645 +3,551 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мэдээллийн Технологи - 6-р анги Сорил</title>
+    <title>Анги сорилг-2026 - Үр дүнгийн шинжилгээ</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        body { font-family: 'Arial', sans-serif; background-color: #f3f4f6; }
-        .option-btn { transition: all 0.2s ease-in-out; }
-        .option-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
-        .fade-in { animation: fadeIn 0.5s ease-in; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Хүснэгтийн оролтын талбаруудын загвар */
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            height: 100%;
+            min-width: 60px;
+            padding: 8px 4px;
+            text-align: center;
+            border: 1px solid transparent;
+            background-color: transparent;
+            outline: none;
+        }
+        input[type="number"]:focus, input[type="text"]:focus {
+            border-bottom: 2px solid #3b82f6;
+            background-color: #eff6ff;
+        }
+        /* Дугаар оруулах үед гарч ирдэг сумыг арилгах */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
     </style>
 </head>
-<body class="text-gray-800 min-h-screen flex flex-col">
+<body class="bg-gray-50 text-gray-800 font-sans p-4 md:p-8">
 
-    <header class="bg-blue-600 text-white p-4 shadow-md sticky top-0 z-10">
-        <div class="max-w-4xl mx-auto flex justify-between items-center">
-            <h1 class="text-xl md:text-2xl font-bold"><i class="fas fa-laptop-code mr-2"></i>МХТ 6-р анги - Гүйцэтгэлийн үнэлгээ</h1>
-            <div id="score-display" class="font-semibold text-lg bg-blue-700 px-4 py-1 rounded-full hidden">
-                Оноо: <span id="score">0</span> / 50
-            </div>
-        </div>
-    </header>
-
-    <main class="flex-grow flex items-center justify-center p-4">
+    <div class="max-w-7xl mx-auto space-y-6">
         
-        <!-- Start Screen -->
-        <div id="start-screen" class="max-w-2xl w-full bg-white rounded-xl shadow-lg p-8 text-center fade-in">
-            <img src="https://cdn-icons-png.flaticon.com/512/3426/3426653.png" alt="Quiz Concept" class="w-32 h-32 mx-auto mb-6 opacity-80">
-            <h2 class="text-3xl font-bold text-gray-800 mb-4">Жишиг даалгавар (50 асуулт)</h2>
-            <p class="text-gray-600 mb-6 text-left">
-                Энэхүү сорил нь БҮТ-ийн 2026 оны Мэдээллийн Технологийн хичээлийн хөхүүлбэрт үндэслэсэн болно.<br><br>
-                <strong>Агуулга:</strong><br>
-                1. Мэдээлэл, загвар, загварчлал (13%)<br>
-                2. Компьютер (27%)<br>
-                3. Баримт бичиг боловсруулах (30%)<br>
-                4. Зураг боловсруулах (23%)<br>
-                5. Цахим харилцаа (7%)
-            </p>
-            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg transition duration-300 transform hover:scale-105">
-                <i class="fas fa-play mr-2"></i> Сорилыг эхлүүлэх
-            </button>
-        </div>
-
-        <!-- Quiz Screen -->
-        <div id="quiz-screen" class="max-w-3xl w-full hidden fade-in">
-            
-            <div class="bg-white rounded-xl shadow-lg p-6 md:p-8 mb-6">
-                <!-- Progress bar -->
-                <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
-                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
-
-                <div class="flex justify-between items-center mb-6 border-b pb-4">
-                    <span class="text-sm font-semibold text-blue-600 uppercase tracking-wider" id="question-category">Ангилал</span>
-                    <span class="font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full text-sm">Асуулт <span id="question-current">1</span>/50</span>
-                </div>
-
-                <h3 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
-                    Асуулт энд гарна...
-                </h3>
-
-                <div id="options-container" class="space-y-3">
-                    <!-- Options will be generated here -->
-                </div>
-
-                <!-- Feedback Area -->
-                <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden">
-                    <div class="flex items-start">
-                        <div id="feedback-icon" class="mt-1 mr-3 text-xl"></div>
-                        <div>
-                            <h4 id="feedback-title" class="font-bold text-lg mb-1"></h4>
-                            <p id="feedback-text" class="text-sm"></p>
-                        </div>
-                    </div>
-                </div>
+        <!-- Гарчиг -->
+        <header class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Анги сорилг-2026</h1>
+                <p class="text-gray-500 mt-1">Хичээлүүдийн гүйцэтгэлийн мэдээлэл оруулах болон график шинжилгээ</p>
             </div>
-
-            <div class="flex justify-end">
-                <button id="next-btn" onclick="nextQuestion()" class="hidden bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-8 rounded-lg shadow transition duration-300">
-                    Дараагийн асуулт <i class="fas fa-arrow-right ml-2"></i>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <button onclick="exportToWord()" class="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-100 transition duration-200 text-sm font-medium flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Word татах
+                </button>
+                <button onclick="exportToExcel()" class="bg-green-50 text-green-600 px-4 py-2 rounded-lg hover:bg-green-100 transition duration-200 text-sm font-medium flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Excel татах
+                </button>
+                <button onclick="clearData()" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg hover:bg-red-100 transition duration-200 text-sm font-medium">
+                    Мэдээллийг цэвэрлэх
                 </button>
             </div>
-        </div>
+        </header>
 
-        <!-- Result Screen -->
-        <div id="result-screen" class="max-w-2xl w-full bg-white rounded-xl shadow-lg p-8 text-center hidden fade-in">
-            <i id="result-icon" class="fas fa-trophy text-6xl text-yellow-400 mb-4"></i>
-            <h2 class="text-3xl font-bold text-gray-800 mb-2">Сорил дууслаа!</h2>
-            <p class="text-gray-600 mb-6">Таны нийт оноо:</p>
-            <div class="text-5xl font-extrabold text-blue-600 mb-8"><span id="final-score">0</span> / 50</div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             
-            <div id="result-message" class="text-lg font-medium p-4 rounded-lg mb-8 bg-gray-50"></div>
+            <!-- Хүснэгтийн хэсэг -->
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse" id="dataTable">
+                        <thead class="text-xs text-gray-700 uppercase bg-blue-50 border-b-2 border-blue-200">
+                            <tr>
+                                <th rowspan="2" class="px-4 py-3 border-r border-blue-200 align-middle">Судлагдахуун</th>
+                                <th rowspan="2" class="px-2 py-3 border-r border-blue-200 align-middle text-center">Анги</th>
+                                <th rowspan="2" class="px-2 py-3 border-r border-blue-200 align-middle text-center w-24">Нийт сурагч</th>
+                                <th colspan="5" class="px-4 py-2 border-b border-blue-200 text-center">Сурагчдын тоо (Гүйцэтгэлийн хувиар)</th>
+                            </tr>
+                            <tr>
+                                <th class="px-2 py-2 border-r border-blue-200 text-center text-red-600">0-20%</th>
+                                <th class="px-2 py-2 border-r border-blue-200 text-center text-orange-500">20-30%</th>
+                                <th class="px-2 py-2 border-r border-blue-200 text-center text-yellow-600">30-40%</th>
+                                <th class="px-2 py-2 border-r border-blue-200 text-center text-blue-600">50-65%</th>
+                                <th class="px-2 py-2 text-center text-green-600">65%-с дээш</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Мөрүүд JavaScript-ээр үүснэ -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 bg-gray-50 border-t border-gray-100 text-xs text-gray-500 flex justify-between items-center">
+                    <span>* Нүдэн дээр дарж тоон мэдээллээ оруулна уу.</span>
+                    <span id="validationWarning" class="text-red-500 hidden font-medium">Анхаар: Зарим хичээлийн нийт сурагчийн тоо зөрүүтэй байна!</span>
+                </div>
+            </div>
 
-            <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full text-lg shadow transition duration-300">
-                <i class="fas fa-redo mr-2"></i> Дахин эхлэх
-            </button>
+            <!-- Шинжилгээний дүгнэлт хэсэг -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Автомат Дүн Шинжилгээ</h2>
+                
+                <div class="flex-grow space-y-4" id="analysisContent">
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <p class="text-sm text-blue-800">Мэдээлэл оруулахыг хүлээж байна...</p>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <canvas id="pieChart" width="100" height="100"></canvas>
+                </div>
+            </div>
         </div>
 
-    </main>
+        <!-- Графикийн хэсэг -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h2 class="text-lg font-bold text-gray-800 mb-4">Хичээл тус бүрийн гүйцэтгэлийн харьцуулалт (Баганан график)</h2>
+            <div class="relative h-[400px] w-full">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
 
-    <footer class="text-center p-4 text-gray-500 text-sm">
-        &copy; 2026 Мэдээллийн Технологи - 6-р анги гүйцэтгэлийн үнэлгээний жишиг
-    </footer>
+    </div>
 
     <script>
-        // 50 Questions based on Blueprint proportions
-        const quizData = [
-            // 1. Мэдээлэл, загвар, загварчлал (7 асуулт)
-            {
-                category: "Мэдээлэл, загвар, загварчлал",
-                question: "Мэдээлэл гэж юу вэ?",
-                options: ["Зөвхөн интернэтээс авдаг зүйл", "Хүрээлэн буй орчноос хүлээн авч буй бүх төрлийн дохио, мэдлэг", "Компьютерт хадгалагдсан тоглоом", "Зөвхөн номноос унших боломжтой бичвэр"],
-                answer: 1,
-                explanation: "Мэдээлэл гэдэг нь хүн болон амьтан хүрээлэн буй орчноос мэдрэхүйн эрхтнүүдээрээ дамжуулан авч буй бүхий л дохио, мэдлэг юм."
-            },
-            {
-                category: "Мэдээлэл, загвар, загварчлал",
-                question: "Хүн мэдээллийн ихэнх хувийг ямар мэдрэхүйн эрхтнээрээ хүлээж авдаг вэ?",
-                options: ["Сонсох (Чих)", "Үнэрлэх (Хамар)", "Харах (Нүд)", "Хүртэх (Арьс)"],
-                answer: 2,
-                explanation: "Хүн хүрээлэн буй орчноос авч буй мэдээллийнхээ 80-90 хувийг нүдээрээ харж хүлээж авдаг."
-            },
-            {
-                category: "Мэдээлэл, загвар, загварчлал",
-                question: "Объект гэж юу вэ?",
-                options: ["Зөвхөн амьд байгаль", "Бидний судалж, анхаарал хандуулж байгаа аливаа юмс, үзэгдэл", "Зөвхөн математикийн бодлого", "Интернэт холболт"],
-                answer: 1,
-                explanation: "Объект гэдэг нь тодорхой шинж чанартай, бидний анхаарлыг татаж буй бодит болон хийсвэр аливаа юмс, үзэгдэл (жишээ нь: нохой, ширээ, аянга) юм."
-            },
-            {
-                category: "Мэдээлэл, загвар, загварчлал",
-                question: "Дараах шинж чанаруудаас 'Алим'-нд хамаарахыг сонгоно уу.",
-                options: ["Дөрвөлжин хэлбэртэй", "Амьсгалдаг", "Улаан, ногоон өнгөтэй, идэж болдог", "Шилээр хийгдсэн"],
-                answer: 2,
-                explanation: "Объектын шинж чанар нь түүнийг бусад зүйлсээс ялгах онцлог юм. Алим нь бөөрөнхий хэлбэртэй, улаан/ногоон өнгөтэй, хүнсний ногоо/жимс юм."
-            },
-            {
-                category: "Мэдээлэл, загвар, загварчлал",
-                question: "Загвар гэж юу вэ?",
-                options: ["Жинхэнэ объектыг устгах үйлдэл", "Бодит объектыг судлахад хялбар болгож хялбарчилсан, орлуулан төлөөлөгч", "Зөвхөн компьютерын программ", "Нарийн төвөгтэй математик томьёо"],
-                answer: 1,
-                explanation: "Загвар гэдэг нь судлах гэж буй объектынхоо гол шинж чанарыг хадгалан, хялбарчилж хийсэн орлуулагч юм. Жишээ нь: Дэлхийн загвар бол Глобус."
-            },
-            {
-                category: "Мэдээлэл, загвар, загварчлал",
-                question: "Загварчлах үйлдлийн гол зорилго юу вэ?",
-                options: ["Цагийг дэмий үрэх", "Бодит объектыг судлахад аюултай, хэт том, эсвэл хэт жижиг үед түүнийг аюулгүй, хялбар аргаар судлах", "Объектыг үзэсгэлэнтэй болгох", "Зөвхөн тоглоом бүтээх"],
-                answer: 1,
-                explanation: "Жишээ нь нарны аймгийг бодитоор судлах боломжгүй тул загвар үүсгэж судалдаг."
-            },
-            {
-                category: "Мэдээлэл, загвар, загварчлал",
-                question: "Мэдээллийг дүрслэх хэлбэрүүдэд аль нь орох вэ?",
-                options: ["Зөвхөн бичвэр", "Бичвэр, тоон, дуут, дүрс, график мэдээлэл", "Зөвхөн англи хэл", "Зөвхөн компьютерын код"],
-                answer: 1,
-                explanation: "Мэдээллийг хүн төрөлхтөн бичвэр (үсэг), тоо, дуу авиа, зураг дүрс гэсэн олон хэлбэрээр илэрхийлж дамжуулдаг."
-            },
-
-            // 2. Компьютер (14 асуулт)
-            {
-                category: "Компьютер",
-                question: "Компьютерын үндсэн хэсгүүдэд аль нь хамаарах вэ?",
-                options: ["Принтер, сканнер, чанга яригч", "Дэлгэц, системийн блок, гар, хулгана", "Процессор, санах ой", "Интернэт, модем, роутер"],
-                answer: 1,
-                explanation: "Ширээний компьютер нь ажиллахад заавал шаардлагатай 4 үндсэн хэсгээс бүрдэнэ: Дэлгэц, Системийн блок, Гар, Хулгана."
-            },
-            {
-                category: "Компьютер",
-                question: "Системийн блок (Кэйс) дотор ямар чухал төхөөрөмж байдаг вэ?",
-                options: ["Зөвхөн цахилгааны утас", "Эх хавтан, процессор, санах ой, хатуу диск", "Принтерийн хор", "CD уншигч л байдаг"],
-                answer: 1,
-                explanation: "Системийн блок дотор компьютерын 'тархи' болох процессор, мэдээлэл хадгалах хатуу диск зэрэг гол төхөөрөмжүүд байрладаг."
-            },
-            {
-                category: "Компьютер",
-                question: "Мэдээллийг компьютерт оруулах (Input) төхөөрөмж аль нь вэ?",
-                options: ["Дэлгэц (Monitor)", "Хэвлэгч (Printer)", "Гар (Keyboard)", "Чанга яригч (Speaker)"],
-                answer: 2,
-                explanation: "Гар болон хулгана нь хүний өгсөн мэдээлэл, командыг компьютерт оруулах үүрэгтэй төхөөрөмжүүд юм."
-            },
-            {
-                category: "Компьютер",
-                question: "Мэдээллийг хэрэглэгчид гаргаж харуулах (Output) төхөөрөмж аль нь вэ?",
-                options: ["Дэлгэц (Monitor)", "Хулгана (Mouse)", "Микрофон (Microphone)", "Сканнер (Scanner)"],
-                answer: 0,
-                explanation: "Дэлгэц нь компьютер дотор боловсруулагдсан мэдээллийг хүнд харагдах байдлаар гаргаж өгдөг гаралтын төхөөрөмж юм."
-            },
-            {
-                category: "Компьютер",
-                question: "Компьютерын хулганы зүүн товчийг нэг удаа дарах (Click) үйлдлийг ямар зорилгоор хийдэг вэ?",
-                options: ["Файлыг нээх", "Объектыг идэвхжүүлэх буюу сонгох", "Туслах цэсийг гаргаж ирэх", "Файлыг устгах"],
-                answer: 1,
-                explanation: "Зүүн товчийг 1 дарах (Single click) нь тухайн файл, дүрсийг сонгож идэвхжүүлэх үйлдэл юм. Хоёр дарах нь нээдэг."
-            },
-            {
-                category: "Компьютер",
-                question: "Компьютерыг зөв унтраах дараалал аль нь вэ?",
-                options: ["Залгуурыг шууд сугалах", "Системийн блокны асаах товчийг удаан дарах", "Start цэс -> Power -> Shut down сонгох", "Дэлгэцийг унтраагаад орхих"],
-                answer: 2,
-                explanation: "Үйлдлийн системээр дамжуулан (Start -> Shut down) унтраах нь өгөгдөл устах, төхөөрөмж эвдрэхээс хамгаалдаг."
-            },
-            {
-                category: "Компьютер",
-                question: "Файл (File) гэж юу вэ?",
-                options: ["Компьютерын дэлгэц", "Гадаад санах ойд ямар нэг нэрээр хадгалагдсан мэдээллийн цогц", "Интернэтийн сүлжээ", "Вирус устгадаг программ"],
-                answer: 1,
-                explanation: "Файл гэдэг нь зураг, дуу, бичвэр гэх мэт бидний үүсгэсэн мэдээллийг хатуу дискэнд хадгалсан нэгж юм."
-            },
-            {
-                category: "Компьютер",
-                question: "Дараах өргөтгөлүүдээс аль нь зургийн файлын өргөтгөл вэ?",
-                options: [".docx", ".txt", ".jpg / .png", ".mp3"],
-                answer: 2,
-                explanation: ".jpg, .png, .bmp зэрэг нь зургийн файлын өргөтгөлүүд юм. Харин .docx нь Word-ийнх, .mp3 нь дууных байдаг."
-            },
-            {
-                category: "Компьютер",
-                question: "Гарын хурууны үндсэн байрлал (Home row) англи гарын хувьд аль үсгүүд дээр байрладаг вэ?",
-                options: ["QWER TYUI", "ASDF JKL;", "ZXCV BNM,", "1234 7890"],
-                answer: 1,
-                explanation: "Зөв хуруугаар бичихийн тулд зүүн гарыг A S D F, баруун гарыг J K L ; үсгүүд дээр байрлуулж эхэлдэг."
-            },
-            {
-                category: "Компьютер",
-                question: "Гарын хурууны үндсэн байрлал (Home row) крилл гарын хувьд аль үсгүүд дээр байрладаг вэ?",
-                options: ["ФЦУЖ ЭНГШ", "ЙЦУК ЕНГШ", "ЯВЭР ТЫУИ", "АСДФ ГХЖК"],
-                answer: 0,
-                explanation: "Монгол (Крилл) гараар шивэх үед зүүн гар Ф Ц У Ж, баруун гар Э Н Г Ш үсгүүд дээр байрладаг."
-            },
-            {
-                category: "Компьютер",
-                question: "Shift товчийг ямар үед ашигладаг вэ?",
-                options: ["Мөр шилжихэд", "Үсгийг томоор бичих болон товчлуур дээрх дээд талын тэмдэгтийг бичихэд", "Бичсэн зүйлээ устгахад", "Хоосон зай авахад"],
-                answer: 1,
-                explanation: "Shift товчийг дарангаа үсэг дарвал томоор бичигдэнэ, мөн тоон дээрх (! @ #) тэмдэгтүүдийг бичихэд ашиглана."
-            },
-            {
-                category: "Компьютер",
-                question: "Backspace товч ямар үүрэгтэй вэ?",
-                options: ["Мөр шилжүүлэх", "Текстийн курсороос зүүн гар тийш байгаа (өмнөх) тэмдэгтийг устгах", "Текстийн курсороос баруун гар тийш байгаа тэмдэгтийг устгах", "Бүх бичвэрийг хадгалах"],
-                answer: 1,
-                explanation: "Backspace товч нь бичиж байх үед алдаа гаргавал хойш ухарч устгах үүрэгтэй. (Delete товч баруун тийш устгана)."
-            },
-            {
-                category: "Компьютер",
-                question: "Enter товч ямар үүрэгтэй вэ?",
-                options: ["Хоосон зай авах", "Шинэ мөрнөөс эхэлж бичих буюу командыг баталгаажуулах", "Файлыг хаах", "Мэдээллийг хуулах"],
-                answer: 1,
-                explanation: "Enter товч нь Word дээр бичиж байхад шинэ догол мөр үүсгэх, эсвэл сонгосон командыг зөвшөөрч баталгаажуулдаг."
-            },
-            {
-                category: "Компьютер",
-                question: "Компьютер дээр сууж ажиллахдаа нүд болон дэлгэцийн хоорондох зай ойролцоогоор хэдэн см байх нь зөв вэ?",
-                options: ["10-20 см", "30-40 см", "50-70 см", "1 метр ба түүнээс дээш"],
-                answer: 2,
-                explanation: "Нүдээ хамгаалахын тулд дэлгэцнээс ойролцоогоор 50-70 см (гарын урттай ижил) зайд эгц харахаар суух хэрэгтэй."
-            },
-
-            // 3. Баримт бичиг боловсруулах технологи (15 асуулт)
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Баримт бичиг боловсруулах (текст шивэх, засварлах) зориулалттай программ аль нь вэ?",
-                options: ["MS Excel", "MS Paint", "MS Word", "MS PowerPoint"],
-                answer: 2,
-                explanation: "Microsoft Word программ нь захиа, тайлан, өргөдөл зэрэг төрөл бүрийн баримт бичиг үүсгэх, засварлах зориулалттай."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "MS Word программ дээр шинэ баримт бичиг (New document) үүсгэх команд аль нь вэ?",
-                options: ["File -> Open", "File -> New -> Blank document", "File -> Save", "File -> Print"],
-                answer: 1,
-                explanation: "Шинээр хоосон хуудас нээхийн тулд File цэсний New командыг сонгож Blank document дарна."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Бичиж буй баримт бичгээ анх удаа компьютерт хадгалахын тулд ямар команд ашиглах вэ?",
-                options: ["File -> Save As", "File -> Open", "File -> Close", "File -> Export"],
-                answer: 0,
-                explanation: "Анх удаа хадгалах үед баримтад нэр өгч, байршлыг нь зааж өгөхийн тулд Save As (Нэрлэж хадгалах) командыг ашиглана."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Үсгийн фонт (Font) өөрчлөхдөө аль бүлэг цэсийг ашигладаг вэ?",
-                options: ["Insert", "Home", "Layout", "View"],
-                answer: 1,
-                explanation: "Үсгийн хэлбэр, хэмжээ, өнгийг өөрчилдөг Font бүлэг команд нь Home цэсэнд байрладаг."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Сонгосон текстийг 'Тод' (Bold) болгох товчлуур дээр ямар үсэг байдаг вэ?",
-                options: ["I (Italic)", "U (Underline)", "B (Bold)", "S (Strikethrough)"],
-                answer: 2,
-                explanation: "B (Bold) товчлуур нь бичвэрийг тод хар болгож харагдуулна. Гарын хослол нь Ctrl + B."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Текстийн хэмжээг (Font size) ихэсгэж багасгахдаа ямар нэгжээр хэмждэг вэ?",
-                options: ["Сантиметр (cm)", "Пункт (pt)", "Миллиметр (mm)", "Пиксел (px)"],
-                answer: 1,
-                explanation: "Word программ дээр үсгийн хэмжээг pt (Point буюу пункт) нэгжээр илэрхийлдэг (жишээ нь 12 pt)."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Баримт бичигт зураг оруулахын тулд ямар цэсийг ашиглах вэ?",
-                options: ["Home -> Picture", "Design -> Picture", "Insert -> Pictures", "View -> Pictures"],
-                answer: 2,
-                explanation: "Insert (Оруулах) цэс нь баримт руу зураг, хүснэгт, дүрс зэргийг нэмэх үүрэгтэй."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Оруулсан зургийн хэмжээг өөрчлөхийн тулд яах ёстой вэ?",
-                options: ["Зурган дээр давхар товшино", "Зургийг сонгоход гадна талд гарах цэгүүдээс чирч татна", "Зургийг устгаад дахин оруулна", "Home цэснээс үсгийн хэмжээг ихэсгэнэ"],
-                answer: 1,
-                explanation: "Зураг дээр нэг дарахад хүрээ болон хэмжээ өөрчлөх цэгүүд гарч ирдэг бөгөөд тэдгээрээс хулганаар чирж томосгож/жижигрүүлнэ."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Текстийг мөрийн голд (Center) зэрэгцүүлэх гарын хослол (Shortcut) аль нь вэ?",
-                options: ["Ctrl + L", "Ctrl + R", "Ctrl + E", "Ctrl + J"],
-                answer: 2,
-                explanation: "Ctrl+E нь голлуулах (Center), Ctrl+L зүүн (Left), Ctrl+R баруун (Right), Ctrl+J хоёр тийш (Justify) зэрэгцүүлдэг."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Сонгосон үг, өгүүлбэрийг хуулах (Copy) гарын хослол аль нь вэ?",
-                options: ["Ctrl + V", "Ctrl + C", "Ctrl + X", "Ctrl + S"],
-                answer: 1,
-                explanation: "Ctrl + C (Copy) нь хуулах, Ctrl + V (Paste) нь буулгах үйлдэл юм."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Хийсэн үйлдлээ буцаах буюу Undo хийх гарын хослол юу вэ?",
-                options: ["Ctrl + Z", "Ctrl + Y", "Ctrl + P", "Ctrl + O"],
-                answer: 0,
-                explanation: "Хэрвээ санамсаргүй зүйл устгасан эсвэл алдаа гаргасан бол Ctrl + Z дарж өмнөх алхам руугаа буцдаг."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Бичсэн баримтаа цаасан дээр хэвлэх (Print) команд аль нь вэ?",
-                options: ["File -> Export", "File -> Print (Ctrl+P)", "File -> Share", "Home -> Paste"],
-                answer: 1,
-                explanation: "File цэсний Print командыг сонгож эсвэл гарын Ctrl + P товчийг дарж хэвлэнэ."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Жагсаалт үүсгэхдээ цэгэн (Bullets) эсвэл дугаарласан (Numbering) жагсаалтыг аль цэснээс сонгодог вэ?",
-                options: ["Insert", "Layout", "Home", "References"],
-                answer: 2,
-                explanation: "Жагсаалт үүсгэх (Bullets and Numbering) товчлуурууд нь Home цэсний Paragraph (Догол мөр) бүлэгт байрладаг."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Баримтад ямар нэг хэлбэр дүрс (Shape - жишээ нь сум, од, дөрвөлжин) оруулах команд аль нь вэ?",
-                options: ["Home -> Shapes", "Insert -> Shapes", "Design -> Shapes", "View -> Shapes"],
-                answer: 1,
-                explanation: "Insert (Оруулах) цэсний Shapes товчийг дарж олон төрлийн бэлэн дүрсүүдээс сонгож зурж болно."
-            },
-            {
-                category: "Баримт бичиг боловсруулах",
-                question: "Word программд текстийн доогуур зураас татах товчлуур аль нь вэ?",
-                options: ["B", "I", "U", "x²"],
-                answer: 2,
-                explanation: "U (Underline) үсэгтэй товч нь сонгосон текстийн доогуур зураас татдаг. (Ctrl+U)"
-            },
-
-            // 4. Зураг боловсруулах технологи (12 асуулт)
-            {
-                category: "Зураг боловсруулах",
-                question: "Компьютер дээр энгийн зураг зурах, засах зориулалттай Windows-ийн дагалдах программ аль нь вэ?",
-                options: ["MS Word", "MS Paint", "Calculator", "Notepad"],
-                answer: 1,
-                explanation: "MS Paint нь хүүхдүүд болон анхан шатны хэрэглэгчид зураг зурах, будах, засахад ашигладаг программ юм."
-            },
-            {
-                category: "Зураг боловсруулах",
-                question: "Paint программ дээр чөлөөт гараар (дуртай хэлбэрээрээ) зурахдаа ямар хэрэгсэл ашигладаг вэ?",
-                options: ["Fill with color (Будагч)", "Eraser (Баллуур)", "Pencil (Харандаа) эсвэл Brush (Бийр)", "Text (Бичвэр)"],
-                answer: 2,
-                explanation: "Pencil (Харандаа) эсвэл Brushes (Бийр) хэрэгслийг ашиглан хулганаараа чөлөөтэй зурж болно."
-            },
-            {
-                category: "Зураг боловсруулах",
-                question: "Битүү дүрсийн дотор талыг нэг өнгөөр дүүргэж будах хэрэгсэл аль нь вэ?",
-                options: ["Eraser (Баллуур)", "Fill with color (Будаг асгагч савны зурагтай)", "Color picker (Өнгө сорогч)", "Magnifier (Томруулагч)"],
-                answer: 1,
-                explanation: "Fill with color (Савтай будагны дүрс) хэрэгслээр битүү дүрсийн дотор дарж өнгөөр дүүргэдэг."
-            },
-            {
-                category: "Зураг боловсруулах",
-                question: "Paint программд дугуй (Circle) дүрс зурахдаа гажилтгүй, яг зөв бөөрөнхий зурахын тулд гарын аль товчийг дарж зурдаг вэ?",
-                options: ["Alt", "Ctrl", "Shift", "Enter"],
-                answer: 2,
-                explanation: "Дүрс зурахдаа Shift товчийг дарангаа зурвал зөв тойрог, зөв дөрвөлжин, эсвэл шулуун зураас зурж болдог."
-            },
-            {
-                category: "Зураг боловсруулах",
-                question: "Зурсан зургийнхаа илүүдэл хэсгийг эсвэл алдаатай зурсан хэсгийг арилгах хэрэгсэл аль нь вэ?",
-                options: ["Pencil", "Eraser (Баллуур)", "Select", "Text"],
-                answer: 1,
-                explanation: "Eraser (Баллуур) нь зургийг баллуурдаж арилгах зориулалттай."
-            },
-            {
-                category: "Зураг боловсруулах",
-                question: "Paint дээр зурж буй зурган дээрээ үг, өгүүлбэр (Текст) оруулахдаа ямар дүрстэй хэрэгслийг сонгодог вэ?",
-                options: ["'A' үсэгтэй товч (Text)", "Харандааны дүрс", "Томруулагчийн дүрс", "Сумны дүрс"],
-                answer: 0,
-                explanation: "Tools хэсэгт байрлах 'A' үсэгтэй товч нь зурган дээр текст бичих боломжийг олгодог."
-            },
-            {
-                category: "Зураг боловсруулах",
-                question: "Зургийн тодорхой хэсгийг тасдаж авах эсвэл зөөхийн тулд хамгийн түрүүнд ямар үйлдэл хийх ёстой вэ?",
-                options: ["Шууд Delete товч дарах", "Select (Сонгох) хэрэгслээр тухайн хэсгийг хүрээлж идэвхжүүлэх", "Өнгө өөрчлөх", "Файлаа хадгалах"],
-                answer: 1,
-                explanation: "Зургийн хэсгийг зөөх, хуулах, устгахын тулд эхлээд Select (Сонгох) хэрэгслээр тэр хэсгээ тэмдэглэж идэвхжүүлэх шаардлагатай."
-            },
-            {
-                category: "Зураг боловсруулах",
-                question: "Paint программд нарийн хэсгийг зурахын тулд дэлгэцээ ойртуулж (томруулж) харах хэрэгсэл аль нь вэ?",
-                options: ["Select", "Crop", "Magnifier (Томруулагч шил/Лупа)", "Resize"],
-                answer: 2,
-                explanation: "Magnifier хэрэгслийг ашиглан зургийн жижиг хэсгийг ойртуулж нарийвчлан харж, засах боломжтой."
-            },
-            {
-                category: "Зураг боловсруулах",
-                question: "Бэлэн дүрс ашиглан байшин зурахдаа дээврийг нь ямар дүрс ашиглаж зурвал тохиромжтой вэ?",
-                options: ["Дугуй дүрс (Oval)", "Гурвалжин дүрс (Triangle)", "Одот дүрс (Star)", "Муруй шугам (Curve)"],
-                answer: 1,
-                explanation: "Гурвалжин (Triangle) дүрс нь байшингийн дээвэр зурахад хамгийн тохиромжтой хэлбэр юм."
-            },
-            {
-                category: "Зураг боловсруулах",
-                question: "Зургийн цаасны (Canvas) хэмжээг өөрчлөхдөө хаанаас татдаг вэ?",
-                options: ["Дэлгэцийн дээд булангаас", "Цаасны баруун доод, баруун, эсвэл доод буланд байрлах жижиг цагаан дөрвөлжингөөс чирч татна", "Цаасны голоос нь татна", "Цаасны хэмжээг өөрчлөх боломжгүй"],
-                answer: 1,
-                explanation: "Зурах талбайн (цаасны) ирмэг болон буланд байрлах жижиг цагаан цэгүүдээс хулганаар чирж цаасны хэмжээг ихэсгэж, багасгадаг."
-            },
-            {
-                category: "Зураг боловсруулах",
-                question: "Paint программ дээр зурсан зургаа компьютерын арын фонон (Desktop Background) дээр тавих боломжтой юу?",
-                options: ["Боломжгүй", "Боломжтой (File -> Set as desktop background)", "Зөвхөн интернеттэй үед болно", "Зөвхөн хар цагаан зураг болно"],
-                answer: 1,
-                explanation: "Зургаа хадгалсны дараа File цэснээс Set as desktop background командыг сонгож дэлгэцийн зураг болгож болдог."
-            },
-            {
-                category: "Зураг боловсруулах",
-                question: "Paint-д өнгө сонгох хэсэгт Color 1 болон Color 2 байдаг. Color 2 (арын өнгө) нь ихэвчлэн юунд зориулагдсан байдаг вэ?",
-                options: ["Хэрэггүй тохиргоо", "Баллуураар арилгах үед цаанаас нь гарах өнгө буюу дэвсгэр өнгө", "Шууд бийрээр зурах өнгө", "Зөвхөн текст бичих өнгө"],
-                answer: 1,
-                explanation: "Color 1 нь зурах (foreground) өнгө, харин Color 2 нь дэвсгэр (background) өнгө бөгөөд баллуураар арилгахад Color 2-ын өнгө гарч ирдэг (ихэвчлэн цагаан байдаг)."
-            },
-
-            // 5. Цахим харилцаа (4 асуулт)
-            {
-                category: "Цахим харилцаа",
-                question: "Интернэт гэж юу вэ?",
-                options: ["Зөвхөн компьютер зардаг дэлгүүр", "Дэлхий даяарх сая сая компьютеруудыг холбосон асар том мэдээллийн сүлжээ", "Гар утасны программ", "Зөвхөн тоглоом тоглодог газар"],
-                answer: 1,
-                explanation: "Интернэт нь дэлхийн өнцөг булан бүрт байгаа компьютеруудыг хооронд нь холбож, мэдээлэл солилцох боломж олгодог сүлжээ юм."
-            },
-            {
-                category: "Цахим харилцаа",
-                question: "Вэб хөтөч (Web browser) программ аль нь вэ?",
-                options: ["Google Chrome, Microsoft Edge", "MS Word, MS Excel", "Paint, Calculator", "Windows, Linux"],
-                answer: 0,
-                category: "Цахим харилцаа",
-                explanation: "Вэб хөтөч нь интернэт дэх вэбсайтууд руу орж мэдээлэл үзэх зориулалттай программ юм."
-            },
-            {
-                category: "Цахим харилцаа",
-                question: "Интернэтээс мэдээлэл хайх (Search engine) зориулалттай систем аль нь вэ?",
-                options: ["Facebook", "Google.com", "YouTube", "MS Word"],
-                answer: 1,
-                explanation: "Google, Bing, Yahoo зэрэг нь интернэтээс түлхүүр үг ашиглан хэрэгтэй мэдээллээ хайж олох зориулалттай хайлтын системүүд юм."
-            },
-            {
-                category: "Цахим харилцаа",
-                question: "Цахим орчинд (Интернэтэд) аюулгүй байдлаа хамгаалахын тулд яах ёстой вэ?",
-                options: ["Өөрийн нууц үг (password)-ийг бусдад хэлж өгөх", "Танихгүй хүний явуулсан сэжигтэй линк, файлыг нээж үзэхгүй байх", "Гэрийн хаяг, утасны дугаараа нийтэд нээлттэй бичих", "Вирусны эсрэг программ устгах"],
-                answer: 1,
-                explanation: "Цахим орчинд хувийн мэдээллээ нууцлах, танихгүй холбоос дээр дарахгүй байх нь таныг цахим халдлагаас хамгаална."
-            }
+        // Анхны өгөгдлийн бүтэц (Хүснэгтийн мөрүүд)
+        const subjects = [
+            "Физик",
+            "Математик",
+            "Хими",
+            "Биологи",
+            "Мэдээлэл зүй",
+            "Дизайн технологи"
         ];
 
-        // State variables
-        let currentQuestionIndex = 0;
-        let score = 0;
-        let answered = false;
+        // Chart.js объектуудыг хадгалах хувьсагчид
+        let barChartInstance = null;
+        let pieChartInstance = null;
 
-        // Elements
-        const startScreen = document.getElementById('start-screen');
-        const quizScreen = document.getElementById('quiz-screen');
-        const resultScreen = document.getElementById('result-screen');
-        
-        const questionText = document.getElementById('question-text');
-        const optionsContainer = document.getElementById('options-container');
-        const questionCurrent = document.getElementById('question-current');
-        const questionCategory = document.getElementById('question-category');
-        const progressBar = document.getElementById('progress-bar');
-        
-        const feedbackArea = document.getElementById('feedback-area');
-        const feedbackIcon = document.getElementById('feedback-icon');
-        const feedbackTitle = document.getElementById('feedback-title');
-        const feedbackText = document.getElementById('feedback-text');
-        const nextBtn = document.getElementById('next-btn');
-        
-        const scoreDisplay = document.getElementById('score-display');
-        const scoreEl = document.getElementById('score');
+        // Хүснэгт үүсгэх
+        function initTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
 
-        function startQuiz() {
-            startScreen.classList.add('hidden');
-            quizScreen.classList.remove('hidden');
-            scoreDisplay.classList.remove('hidden');
-            // Shuffle questions slightly within their categories or leave as is. Leaving as is for sequential flow based on blueprint.
-            loadQuestion();
-        }
+            subjects.forEach((subject, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-gray-100 hover:bg-gray-50 transition-colors";
+                
+                tr.innerHTML = `
+                    <td class="px-4 py-2 font-medium text-gray-900 border-r border-gray-100">${subject}</td>
+                    <td class="border-r border-gray-100 p-0"><input type="text" data-row="${index}" data-col="class_name" placeholder="Жишээ: 10А" class="class-input"></td>
+                    <td class="border-r border-gray-100 p-0"><input type="number" data-row="${index}" data-col="total" min="0" placeholder="0" class="data-input total-input font-bold text-blue-900 bg-blue-50/30"></td>
+                    <td class="border-r border-gray-100 p-0"><input type="number" data-row="${index}" data-col="range_1" min="0" placeholder="0" class="data-input part-input"></td>
+                    <td class="border-r border-gray-100 p-0"><input type="number" data-row="${index}" data-col="range_2" min="0" placeholder="0" class="data-input part-input"></td>
+                    <td class="border-r border-gray-100 p-0"><input type="number" data-row="${index}" data-col="range_3" min="0" placeholder="0" class="data-input part-input"></td>
+                    <td class="border-r border-gray-100 p-0"><input type="number" data-row="${index}" data-col="range_4" min="0" placeholder="0" class="data-input part-input"></td>
+                    <td class="p-0"><input type="number" data-row="${index}" data-col="range_5" min="0" placeholder="0" class="data-input part-input"></td>
+                `;
+                tbody.appendChild(tr);
+            });
 
-        function loadQuestion() {
-            // Reset UI for new question
-            answered = false;
-            feedbackArea.classList.add('hidden');
-            nextBtn.classList.add('hidden');
-            optionsContainer.innerHTML = '';
-            
-            const currentQuestion = quizData[currentQuestionIndex];
-            
-            // Update Headers
-            questionText.innerText = `${currentQuestionIndex + 1}. ${currentQuestion.question}`;
-            questionCurrent.innerText = currentQuestionIndex + 1;
-            questionCategory.innerText = currentQuestion.category;
-            
-            // Update Progress bar
-            const progress = ((currentQuestionIndex) / quizData.length) * 100;
-            progressBar.style.width = `${progress}%`;
-
-            // Create options
-            currentQuestion.options.forEach((option, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:border-blue-500 font-medium text-gray-700';
-                btn.innerHTML = `<span class="inline-block w-6 font-bold text-blue-600">${String.fromCharCode(65 + index)}.</span> ${option}`;
-                btn.onclick = () => selectAnswer(index, btn);
-                optionsContainer.appendChild(btn);
+            // Бүх input дээр event listener нэмэх
+            document.querySelectorAll('.data-input').forEach(input => {
+                input.addEventListener('input', updateDashboard);
             });
         }
 
-        function selectAnswer(selectedIndex, selectedBtn) {
-            if (answered) return; // Prevent multiple clicks
-            answered = true;
+        // Өгөгдлийг цуглуулах
+        function gatherData() {
+            const data = [];
+            let hasWarning = false;
 
-            const currentQuestion = quizData[currentQuestionIndex];
-            const isCorrect = selectedIndex === currentQuestion.answer;
-            const buttons = optionsContainer.children;
-
-            // Disable all buttons and show colors
-            for (let i = 0; i < buttons.length; i++) {
-                buttons[i].disabled = true;
-                buttons[i].classList.remove('hover:border-blue-500');
+            subjects.forEach((subject, index) => {
+                const getVal = (col) => parseInt(document.querySelector(`input[data-row="${index}"][data-col="${col}"]`).value) || 0;
                 
-                if (i === currentQuestion.answer) {
-                    // Correct answer -> Green
-                    buttons[i].classList.replace('border-gray-200', 'border-green-500');
-                    buttons[i].classList.replace('bg-gray-50', 'bg-green-50');
-                    buttons[i].innerHTML += ' <i class="fas fa-check-circle text-green-500 float-right mt-1"></i>';
-                } else if (i === selectedIndex && !isCorrect) {
-                    // Wrong answer selected -> Red
-                    buttons[i].classList.replace('border-gray-200', 'border-red-500');
-                    buttons[i].classList.replace('bg-gray-50', 'bg-red-50');
-                    buttons[i].innerHTML += ' <i class="fas fa-times-circle text-red-500 float-right mt-1"></i>';
+                const total = getVal('total');
+                const parts = [
+                    getVal('range_1'), // 0-20%
+                    getVal('range_2'), // 20-30%
+                    getVal('range_3'), // 30-40%
+                    getVal('range_4'), // 50-65%
+                    getVal('range_5')  // 65+ %
+                ];
+                
+                const partsSum = parts.reduce((a, b) => a + b, 0);
+                
+                // Нийт сурагчийн тоо задаргааны нийлбэртэй тэнцэхгүй байвал анхааруулах
+                if (total > 0 && partsSum > 0 && total !== partsSum) {
+                    hasWarning = true;
+                    document.querySelector(`input[data-row="${index}"][data-col="total"]`).classList.add('text-red-600', 'bg-red-50');
                 } else {
-                    // Other options fade slightly
-                    buttons[i].classList.add('opacity-50');
+                    document.querySelector(`input[data-row="${index}"][data-col="total"]`).classList.remove('text-red-600', 'bg-red-50');
                 }
-            }
 
-            // Update Score
-            if (isCorrect) {
-                score++;
-                scoreEl.innerText = score;
-                showFeedback(true, "Зөв хариулт!", currentQuestion.explanation);
-            } else {
-                showFeedback(false, "Буруу хариулт!", currentQuestion.explanation);
-            }
+                data.push({
+                    subject: subject,
+                    total: total,
+                    parts: parts,
+                    partsSum: partsSum
+                });
+            });
 
-            // Show next button
-            nextBtn.classList.remove('hidden');
+            document.getElementById('validationWarning').style.display = hasWarning ? 'block' : 'none';
+            return data;
         }
 
-        function showFeedback(isCorrect, title, text) {
-            feedbackArea.classList.remove('hidden', 'bg-green-100', 'bg-red-100', 'text-green-800', 'text-red-800');
+        // Графикуудыг зурах/шинэчлэх
+        function updateCharts(data) {
+            const labels = data.map(d => d.subject);
             
-            if (isCorrect) {
-                feedbackArea.classList.add('bg-green-100', 'text-green-800');
-                feedbackIcon.innerHTML = '<i class="fas fa-check-circle text-green-600"></i>';
+            // Баганан график (Stacked Bar Chart)
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            const datasets = [
+                { label: '0-20%', data: data.map(d => d.parts[0]), backgroundColor: 'rgba(239, 68, 68, 0.8)' },    // Red
+                { label: '20-30%', data: data.map(d => d.parts[1]), backgroundColor: 'rgba(249, 115, 22, 0.8)' },  // Orange
+                { label: '30-40%', data: data.map(d => d.parts[2]), backgroundColor: 'rgba(202, 138, 4, 0.8)' },   // Yellow
+                { label: '50-65%', data: data.map(d => d.parts[3]), backgroundColor: 'rgba(59, 130, 246, 0.8)' },  // Blue
+                { label: '65%-с дээш', data: data.map(d => d.parts[4]), backgroundColor: 'rgba(34, 197, 94, 0.8)' } // Green
+            ];
+
+            if (barChartInstance) {
+                barChartInstance.data.labels = labels;
+                barChartInstance.data.datasets = datasets;
+                barChartInstance.update();
             } else {
-                feedbackArea.classList.add('bg-red-100', 'text-red-800');
-                feedbackIcon.innerHTML = '<i class="fas fa-times-circle text-red-600"></i>';
+                barChartInstance = new Chart(barCtx, {
+                    type: 'bar',
+                    data: { labels: labels, datasets: datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { stacked: true },
+                            y: { stacked: true, beginAtZero: true }
+                        },
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: { mode: 'index', intersect: false }
+                        }
+                    }
+                });
             }
-            
-            feedbackTitle.innerText = title;
-            feedbackText.innerText = text;
+
+            // Дугуй график (Нийт дүнгийн тархалт)
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            const totalParts = [0, 0, 0, 0, 0];
+            data.forEach(d => {
+                d.parts.forEach((val, i) => totalParts[i] += val);
+            });
+
+            const totalSum = totalParts.reduce((a, b) => a + b, 0);
+
+            if (pieChartInstance) {
+                pieChartInstance.data.datasets[0].data = totalParts;
+                pieChartInstance.update();
+            } else {
+                pieChartInstance = new Chart(pieCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['0-20%', '20-30%', '30-40%', '50-65%', '65%-с дээш'],
+                        datasets: [{
+                            data: totalParts,
+                            backgroundColor: [
+                                'rgba(239, 68, 68, 0.8)',
+                                'rgba(249, 115, 22, 0.8)',
+                                'rgba(202, 138, 4, 0.8)',
+                                'rgba(59, 130, 246, 0.8)',
+                                'rgba(34, 197, 94, 0.8)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false },
+                            title: { display: true, text: 'Нийт гүйцэтгэлийн тархалт' }
+                        }
+                    }
+                });
+            }
         }
 
-        function nextQuestion() {
-            currentQuestionIndex++;
+        // Дүн шинжилгээний текст үүсгэх
+        function updateAnalysis(data) {
+            const analysisDiv = document.getElementById('analysisContent');
             
-            if (currentQuestionIndex < quizData.length) {
-                loadQuestion();
-            } else {
-                showResults();
+            // Нийт шалгалт өгсөн хүүхдийн тоо
+            const grandTotal = data.reduce((sum, d) => sum + d.partsSum, 0);
+
+            if (grandTotal === 0) {
+                analysisDiv.innerHTML = `
+                    <div class="p-4 bg-gray-50 rounded-lg text-center text-gray-500">
+                        <svg class="w-8 h-8 mx-auto mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Мэдээлэл оруулж эхэлмэгц энд дүн шинжилгээ гарч ирнэ.
+                    </div>`;
+                return;
+            }
+
+            // Хамгийн сайн гүйцэтгэлтэй хичээл (65%-с дээш авсан хүүхэд хамгийн их)
+            let bestSubject = data.reduce((max, obj) => (obj.parts[4] > max.parts[4]) ? obj : max, data[0]);
+            
+            // Хамгийн муу гүйцэтгэлтэй хичээл (0-20% авсан хүүхэд хамгийн их)
+            let needsImprovement = data.reduce((max, obj) => (obj.parts[0] > max.parts[0]) ? obj : max, data[0]);
+
+            let html = `
+                <div class="space-y-3">
+                    <div class="flex items-start gap-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
+                        <div class="text-blue-500 mt-0.5">📊</div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Нийт хамрагдалт</p>
+                            <p class="font-medium text-gray-900">Нийт <span class="text-blue-600 font-bold text-lg">${grandTotal}</span> сурагчийн дүн бүртгэгдсэн байна.</p>
+                        </div>
+                    </div>
+            `;
+
+            if (bestSubject.parts[4] > 0) {
+                html += `
+                    <div class="flex items-start gap-3 p-3 bg-green-50 rounded-lg border border-green-100">
+                        <div class="text-green-500 mt-0.5">🏆</div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Сайн үзүүлэлт</p>
+                            <p class="font-medium text-gray-900"><span class="font-bold text-green-700">${bestSubject.subject}</span> хичээл дээр хамгийн олон буюу <span class="font-bold">${bestSubject.parts[4]}</span> сурагч 65%-с дээш гүйцэтгэлтэй байна.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (needsImprovement.parts[0] > 0) {
+                html += `
+                    <div class="flex items-start gap-3 p-3 bg-red-50 rounded-lg border border-red-100">
+                        <div class="text-red-500 mt-0.5">⚠️</div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Анхаарах шаардлагатай</p>
+                            <p class="font-medium text-gray-900"><span class="font-bold text-red-700">${needsImprovement.subject}</span> хичээл дээр <span class="font-bold">${needsImprovement.parts[0]}</span> сурагч 0-20% гүйцэтгэлтэй (хангалтгүй) байна.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            analysisDiv.innerHTML = html;
+        }
+
+        // Үндсэн шинэчлэх функц
+        function updateDashboard() {
+            const data = gatherData();
+            updateCharts(data);
+            updateAnalysis(data);
+            saveToLocalStorage(); // Оруулсан мэдээллийг хадгалах
+        }
+
+        // Мэдээллийг хөтөч дээр хадгалах
+        function saveToLocalStorage() {
+            const inputs = {};
+            document.querySelectorAll('.data-input, .class-input').forEach(input => {
+                const key = `${input.dataset.row}-${input.dataset.col}`;
+                inputs[key] = input.value;
+            });
+            localStorage.setItem('classTestData2026', JSON.stringify(inputs));
+        }
+
+        // Хадгалсан мэдээллийг сэргээх
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('classTestData2026');
+            if (saved) {
+                const inputs = JSON.parse(saved);
+                document.querySelectorAll('.data-input, .class-input').forEach(input => {
+                    const key = `${input.dataset.row}-${input.dataset.col}`;
+                    if (inputs[key] !== undefined) {
+                        input.value = inputs[key];
+                    }
+                });
             }
         }
 
-        function showResults() {
-            quizScreen.classList.add('hidden');
-            scoreDisplay.classList.add('hidden');
-            resultScreen.classList.remove('hidden');
-            
-            document.getElementById('final-score').innerText = score;
-            
-            const percentage = (score / quizData.length) * 100;
-            const msgEl = document.getElementById('result-message');
-            const iconEl = document.getElementById('result-icon');
-            
-            if (percentage >= 90) {
-                msgEl.innerText = "Маш сайн! Та Мэдээллийн технологийн хичээлийн мэдлэгээ бүрэн эзэмшжээ.";
-                msgEl.className = "text-lg font-medium p-4 rounded-lg mb-8 bg-green-100 text-green-800";
-                iconEl.className = "fas fa-medal text-6xl text-yellow-400 mb-4";
-            } else if (percentage >= 70) {
-                msgEl.innerText = "Сайн байна! Гэхдээ зарим сэдвээ дахин нэг сэргээж хараарай.";
-                msgEl.className = "text-lg font-medium p-4 rounded-lg mb-8 bg-blue-100 text-blue-800";
-                iconEl.className = "fas fa-thumbs-up text-6xl text-blue-500 mb-4";
-            } else if (percentage >= 50) {
-                msgEl.innerText = "Дунд зэрэг. Та хичээлүүдээ дахин сайн уншиж, давтах шаардлагатай байна.";
-                msgEl.className = "text-lg font-medium p-4 rounded-lg mb-8 bg-yellow-100 text-yellow-800";
-                iconEl.className = "fas fa-book-reader text-6xl text-yellow-500 mb-4";
-            } else {
-                msgEl.innerText = "Хангалтгүй. Багшаасаа асууж, хичээлүүдээ эхнээс нь маш сайн давтаарай.";
-                msgEl.className = "text-lg font-medium p-4 rounded-lg mb-8 bg-red-100 text-red-800";
-                iconEl.className = "fas fa-exclamation-triangle text-6xl text-red-500 mb-4";
+        // Бүх датаг устгах
+        function clearData() {
+            if(confirm("Бүх оруулсан мэдээллийг устгах уу?")) {
+                document.querySelectorAll('input').forEach(input => input.value = '');
+                localStorage.removeItem('classTestData2026'); // Хадгалсан санах ойг цэвэрлэх
+                updateDashboard();
             }
         }
+
+        // Word файл руу хөрвүүлж татах
+        function exportToWord() {
+            const data = gatherData();
+            
+            // Графикуудыг зураг (base64) болгож авах
+            const barChartImg = document.getElementById('barChart').toDataURL('image/png');
+            const pieChartImg = document.getElementById('pieChart').toDataURL('image/png');
+            
+            // Дүгнэлтийн текстийг цэвэрлэж авах (SVG болон илүүц элементүүдийг устгах)
+            let analysisHtml = document.getElementById('analysisContent').innerHTML;
+            
+            // Word-д зориулсан хүснэгт үүсгэх
+            let tableHtml = `
+                <table border="1" cellpadding="5" cellspacing="0" style="border-collapse: collapse; width: 100%; text-align: center; font-family: Arial, sans-serif;">
+                    <thead style="background-color: #eff6ff;">
+                        <tr>
+                            <th rowspan="2">Судлагдахуун</th>
+                            <th rowspan="2">Анги</th>
+                            <th rowspan="2">Нийт сурагч</th>
+                            <th colspan="5">Сурагчдын тоо (Гүйцэтгэлийн хувиар)</th>
+                        </tr>
+                        <tr>
+                            <th>0-20%</th>
+                            <th>20-30%</th>
+                            <th>30-40%</th>
+                            <th>50-65%</th>
+                            <th>65%-с дээш</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            subjects.forEach((subject, index) => {
+                const className = document.querySelector(`input[data-row="${index}"][data-col="class_name"]`).value || '';
+                const total = document.querySelector(`input[data-row="${index}"][data-col="total"]`).value || '0';
+                const r1 = document.querySelector(`input[data-row="${index}"][data-col="range_1"]`).value || '0';
+                const r2 = document.querySelector(`input[data-row="${index}"][data-col="range_2"]`).value || '0';
+                const r3 = document.querySelector(`input[data-row="${index}"][data-col="range_3"]`).value || '0';
+                const r4 = document.querySelector(`input[data-row="${index}"][data-col="range_4"]`).value || '0';
+                const r5 = document.querySelector(`input[data-row="${index}"][data-col="range_5"]`).value || '0';
+
+                tableHtml += `
+                    <tr>
+                        <td style="text-align: left; font-weight: bold;">${subject}</td>
+                        <td>${className}</td>
+                        <td style="font-weight: bold; color: #1e3a8a;">${total}</td>
+                        <td>${r1}</td>
+                        <td>${r2}</td>
+                        <td>${r3}</td>
+                        <td>${r4}</td>
+                        <td>${r5}</td>
+                    </tr>
+                `;
+            });
+            tableHtml += `</tbody></table>`;
+
+            // Word файлын бүтэц (HTML base)
+            const htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset="utf-8">
+                    <title>Анги сорилг-2026 Тайлан</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; }
+                        h1, h2 { color: #1f2937; }
+                        .text-red-700 { color: #b91c1c; font-weight: bold; }
+                        .text-green-700 { color: #15803d; font-weight: bold; }
+                        .text-blue-600 { color: #2563eb; font-weight: bold; }
+                    </style>
+                </head>
+                <body>
+                    <h1 style="text-align: center;">Анги сорилг-2026 - Үр дүнгийн тайлан</h1>
+                    <br>
+                    
+                    <h2>1. Мэдээллийн хүснэгт</h2>
+                    ${tableHtml}
+                    <br><br>
+
+                    <h2>2. Автомат Дүн Шинжилгээ</h2>
+                    <div style="background-color: #f9fafb; padding: 15px; border: 1px solid #e5e7eb;">
+                        ${analysisHtml}
+                    </div>
+                    <br><br>
+
+                    <h2>3. График үзүүлэлт</h2>
+                    <p><strong>Баганан график (Хичээл тус бүрийн гүйцэтгэл):</strong></p>
+                    <img src="${barChartImg}" width="600" style="max-width: 100%; border: 1px solid #eee;" />
+                    <br><br>
+                    <p><strong>Дугуй график (Нийт гүйцэтгэлийн тархалт):</strong></p>
+                    <img src="${pieChartImg}" width="400" style="max-width: 100%; border: 1px solid #eee;" />
+                </body>
+                </html>
+            `;
+
+            // Blob үүсгэж татах үйлдэл
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Angi_Sorilg_2026_Tailan.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Excel файл руу хөрвүүлж татах
+        function exportToExcel() {
+            let tableHtml = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                </head>
+                <body>
+                    <table border="1" cellpadding="5">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">Судлагдахуун</th>
+                                <th rowspan="2">Анги</th>
+                                <th rowspan="2">Нийт сурагч</th>
+                                <th colspan="5">Сурагчдын тоо (Гүйцэтгэлийн хувиар)</th>
+                            </tr>
+                            <tr>
+                                <th>0-20%</th>
+                                <th>20-30%</th>
+                                <th>30-40%</th>
+                                <th>50-65%</th>
+                                <th>65%-с дээш</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            subjects.forEach((subject, index) => {
+                const className = document.querySelector(\`input[data-row="\${index}"][data-col="class_name"]\`).value || '';
+                const total = document.querySelector(\`input[data-row="\${index}"][data-col="total"]\`).value || '0';
+                const r1 = document.querySelector(\`input[data-row="\${index}"][data-col="range_1"]\`).value || '0';
+                const r2 = document.querySelector(\`input[data-row="\${index}"][data-col="range_2"]\`).value || '0';
+                const r3 = document.querySelector(\`input[data-row="\${index}"][data-col="range_3"]\`).value || '0';
+                const r4 = document.querySelector(\`input[data-row="\${index}"][data-col="range_4"]\`).value || '0';
+                const r5 = document.querySelector(\`input[data-row="\${index}"][data-col="range_5"]\`).value || '0';
+
+                tableHtml += \`
+                    <tr>
+                        <td>\${subject}</td>
+                        <td>\${className}</td>
+                        <td>\${total}</td>
+                        <td>\${r1}</td>
+                        <td>\${r2}</td>
+                        <td>\${r3}</td>
+                        <td>\${r4}</td>
+                        <td>\${r5}</td>
+                    </tr>
+                \`;
+            });
+            
+            tableHtml += \`</tbody></table></body></html>\`;
+
+            const blob = new Blob(['\\ufeff', tableHtml], { type: 'application/vnd.ms-excel' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Angi_Sorilg_2026_Tailan.xls';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Програм эхлэхэд хүснэгтээ үүсгэж хоосон графикуудыг бэлтгэх
+        window.onload = () => {
+            initTable();
+            loadFromLocalStorage(); // Өмнө нь оруулж байсан бол сэргээх
+            updateDashboard(); // Анхны төлөвөөр зурах
+        };
+
     </script>
 </body>
 </html>
