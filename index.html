@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мэдээллийн Технологи - 6-р анги Сорил</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f3f4f6; }
+        .option-btn { transition: all 0.2s ease-in-out; }
+        .option-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col">
+
+    <header class="bg-blue-600 text-white p-4 shadow-md sticky top-0 z-10">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold"><i class="fas fa-laptop-code mr-2"></i>МХТ 6-р анги - Гүйцэтгэлийн үнэлгээ</h1>
+            <div id="score-display" class="font-semibold text-lg bg-blue-700 px-4 py-1 rounded-full hidden">
+                Оноо: <span id="score">0</span> / 50
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center p-4">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="max-w-2xl w-full bg-white rounded-xl shadow-lg p-8 text-center fade-in">
+            <img src="https://cdn-icons-png.flaticon.com/512/3426/3426653.png" alt="Quiz Concept" class="w-32 h-32 mx-auto mb-6 opacity-80">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Жишиг даалгавар (50 асуулт)</h2>
+            <p class="text-gray-600 mb-6 text-left">
+                Энэхүү сорил нь БҮТ-ийн 2026 оны Мэдээллийн Технологийн хичээлийн хөхүүлбэрт үндэслэсэн болно.<br><br>
+                <strong>Агуулга:</strong><br>
+                1. Мэдээлэл, загвар, загварчлал (13%)<br>
+                2. Компьютер (27%)<br>
+                3. Баримт бичиг боловсруулах (30%)<br>
+                4. Зураг боловсруулах (23%)<br>
+                5. Цахим харилцаа (7%)
+            </p>
+            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg transition duration-300 transform hover:scale-105">
+                <i class="fas fa-play mr-2"></i> Сорилыг эхлүүлэх
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="max-w-3xl w-full hidden fade-in">
+            
+            <div class="bg-white rounded-xl shadow-lg p-6 md:p-8 mb-6">
+                <!-- Progress bar -->
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <div class="flex justify-between items-center mb-6 border-b pb-4">
+                    <span class="text-sm font-semibold text-blue-600 uppercase tracking-wider" id="question-category">Ангилал</span>
+                    <span class="font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full text-sm">Асуулт <span id="question-current">1</span>/50</span>
+                </div>
+
+                <h3 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
+                    Асуулт энд гарна...
+                </h3>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options will be generated here -->
+                </div>
+
+                <!-- Feedback Area -->
+                <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden">
+                    <div class="flex items-start">
+                        <div id="feedback-icon" class="mt-1 mr-3 text-xl"></div>
+                        <div>
+                            <h4 id="feedback-title" class="font-bold text-lg mb-1"></h4>
+                            <p id="feedback-text" class="text-sm"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" class="hidden bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-8 rounded-lg shadow transition duration-300">
+                    Дараагийн асуулт <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="max-w-2xl w-full bg-white rounded-xl shadow-lg p-8 text-center hidden fade-in">
+            <i id="result-icon" class="fas fa-trophy text-6xl text-yellow-400 mb-4"></i>
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Сорил дууслаа!</h2>
+            <p class="text-gray-600 mb-6">Таны нийт оноо:</p>
+            <div class="text-5xl font-extrabold text-blue-600 mb-8"><span id="final-score">0</span> / 50</div>
+            
+            <div id="result-message" class="text-lg font-medium p-4 rounded-lg mb-8 bg-gray-50"></div>
+
+            <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full text-lg shadow transition duration-300">
+                <i class="fas fa-redo mr-2"></i> Дахин эхлэх
+            </button>
+        </div>
+
+    </main>
+
+    <footer class="text-center p-4 text-gray-500 text-sm">
+        &copy; 2026 Мэдээллийн Технологи - 6-р анги гүйцэтгэлийн үнэлгээний жишиг
+    </footer>
+
+    <script>
+        // 50 Questions based on Blueprint proportions
+        const quizData = [
+            // 1. Мэдээлэл, загвар, загварчлал (7 асуулт)
+            {
+                category: "Мэдээлэл, загвар, загварчлал",
+                question: "Мэдээлэл гэж юу вэ?",
+                options: ["Зөвхөн интернэтээс авдаг зүйл", "Хүрээлэн буй орчноос хүлээн авч буй бүх төрлийн дохио, мэдлэг", "Компьютерт хадгалагдсан тоглоом", "Зөвхөн номноос унших боломжтой бичвэр"],
+                answer: 1,
+                explanation: "Мэдээлэл гэдэг нь хүн болон амьтан хүрээлэн буй орчноос мэдрэхүйн эрхтнүүдээрээ дамжуулан авч буй бүхий л дохио, мэдлэг юм."
+            },
+            {
+                category: "Мэдээлэл, загвар, загварчлал",
+                question: "Хүн мэдээллийн ихэнх хувийг ямар мэдрэхүйн эрхтнээрээ хүлээж авдаг вэ?",
+                options: ["Сонсох (Чих)", "Үнэрлэх (Хамар)", "Харах (Нүд)", "Хүртэх (Арьс)"],
+                answer: 2,
+                explanation: "Хүн хүрээлэн буй орчноос авч буй мэдээллийнхээ 80-90 хувийг нүдээрээ харж хүлээж авдаг."
+            },
+            {
+                category: "Мэдээлэл, загвар, загварчлал",
+                question: "Объект гэж юу вэ?",
+                options: ["Зөвхөн амьд байгаль", "Бидний судалж, анхаарал хандуулж байгаа аливаа юмс, үзэгдэл", "Зөвхөн математикийн бодлого", "Интернэт холболт"],
+                answer: 1,
+                explanation: "Объект гэдэг нь тодорхой шинж чанартай, бидний анхаарлыг татаж буй бодит болон хийсвэр аливаа юмс, үзэгдэл (жишээ нь: нохой, ширээ, аянга) юм."
+            },
+            {
+                category: "Мэдээлэл, загвар, загварчлал",
+                question: "Дараах шинж чанаруудаас 'Алим'-нд хамаарахыг сонгоно уу.",
+                options: ["Дөрвөлжин хэлбэртэй", "Амьсгалдаг", "Улаан, ногоон өнгөтэй, идэж болдог", "Шилээр хийгдсэн"],
+                answer: 2,
+                explanation: "Объектын шинж чанар нь түүнийг бусад зүйлсээс ялгах онцлог юм. Алим нь бөөрөнхий хэлбэртэй, улаан/ногоон өнгөтэй, хүнсний ногоо/жимс юм."
+            },
+            {
+                category: "Мэдээлэл, загвар, загварчлал",
+                question: "Загвар гэж юу вэ?",
+                options: ["Жинхэнэ объектыг устгах үйлдэл", "Бодит объектыг судлахад хялбар болгож хялбарчилсан, орлуулан төлөөлөгч", "Зөвхөн компьютерын программ", "Нарийн төвөгтэй математик томьёо"],
+                answer: 1,
+                explanation: "Загвар гэдэг нь судлах гэж буй объектынхоо гол шинж чанарыг хадгалан, хялбарчилж хийсэн орлуулагч юм. Жишээ нь: Дэлхийн загвар бол Глобус."
+            },
+            {
+                category: "Мэдээлэл, загвар, загварчлал",
+                question: "Загварчлах үйлдлийн гол зорилго юу вэ?",
+                options: ["Цагийг дэмий үрэх", "Бодит объектыг судлахад аюултай, хэт том, эсвэл хэт жижиг үед түүнийг аюулгүй, хялбар аргаар судлах", "Объектыг үзэсгэлэнтэй болгох", "Зөвхөн тоглоом бүтээх"],
+                answer: 1,
+                explanation: "Жишээ нь нарны аймгийг бодитоор судлах боломжгүй тул загвар үүсгэж судалдаг."
+            },
+            {
+                category: "Мэдээлэл, загвар, загварчлал",
+                question: "Мэдээллийг дүрслэх хэлбэрүүдэд аль нь орох вэ?",
+                options: ["Зөвхөн бичвэр", "Бичвэр, тоон, дуут, дүрс, график мэдээлэл", "Зөвхөн англи хэл", "Зөвхөн компьютерын код"],
+                answer: 1,
+                explanation: "Мэдээллийг хүн төрөлхтөн бичвэр (үсэг), тоо, дуу авиа, зураг дүрс гэсэн олон хэлбэрээр илэрхийлж дамжуулдаг."
+            },
+
+            // 2. Компьютер (14 асуулт)
+            {
+                category: "Компьютер",
+                question: "Компьютерын үндсэн хэсгүүдэд аль нь хамаарах вэ?",
+                options: ["Принтер, сканнер, чанга яригч", "Дэлгэц, системийн блок, гар, хулгана", "Процессор, санах ой", "Интернэт, модем, роутер"],
+                answer: 1,
+                explanation: "Ширээний компьютер нь ажиллахад заавал шаардлагатай 4 үндсэн хэсгээс бүрдэнэ: Дэлгэц, Системийн блок, Гар, Хулгана."
+            },
+            {
+                category: "Компьютер",
+                question: "Системийн блок (Кэйс) дотор ямар чухал төхөөрөмж байдаг вэ?",
+                options: ["Зөвхөн цахилгааны утас", "Эх хавтан, процессор, санах ой, хатуу диск", "Принтерийн хор", "CD уншигч л байдаг"],
+                answer: 1,
+                explanation: "Системийн блок дотор компьютерын 'тархи' болох процессор, мэдээлэл хадгалах хатуу диск зэрэг гол төхөөрөмжүүд байрладаг."
+            },
+            {
+                category: "Компьютер",
+                question: "Мэдээллийг компьютерт оруулах (Input) төхөөрөмж аль нь вэ?",
+                options: ["Дэлгэц (Monitor)", "Хэвлэгч (Printer)", "Гар (Keyboard)", "Чанга яригч (Speaker)"],
+                answer: 2,
+                explanation: "Гар болон хулгана нь хүний өгсөн мэдээлэл, командыг компьютерт оруулах үүрэгтэй төхөөрөмжүүд юм."
+            },
+            {
+                category: "Компьютер",
+                question: "Мэдээллийг хэрэглэгчид гаргаж харуулах (Output) төхөөрөмж аль нь вэ?",
+                options: ["Дэлгэц (Monitor)", "Хулгана (Mouse)", "Микрофон (Microphone)", "Сканнер (Scanner)"],
+                answer: 0,
+                explanation: "Дэлгэц нь компьютер дотор боловсруулагдсан мэдээллийг хүнд харагдах байдлаар гаргаж өгдөг гаралтын төхөөрөмж юм."
+            },
+            {
+                category: "Компьютер",
+                question: "Компьютерын хулганы зүүн товчийг нэг удаа дарах (Click) үйлдлийг ямар зорилгоор хийдэг вэ?",
+                options: ["Файлыг нээх", "Объектыг идэвхжүүлэх буюу сонгох", "Туслах цэсийг гаргаж ирэх", "Файлыг устгах"],
+                answer: 1,
+                explanation: "Зүүн товчийг 1 дарах (Single click) нь тухайн файл, дүрсийг сонгож идэвхжүүлэх үйлдэл юм. Хоёр дарах нь нээдэг."
+            },
+            {
+                category: "Компьютер",
+                question: "Компьютерыг зөв унтраах дараалал аль нь вэ?",
+                options: ["Залгуурыг шууд сугалах", "Системийн блокны асаах товчийг удаан дарах", "Start цэс -> Power -> Shut down сонгох", "Дэлгэцийг унтраагаад орхих"],
+                answer: 2,
+                explanation: "Үйлдлийн системээр дамжуулан (Start -> Shut down) унтраах нь өгөгдөл устах, төхөөрөмж эвдрэхээс хамгаалдаг."
+            },
+            {
+                category: "Компьютер",
+                question: "Файл (File) гэж юу вэ?",
+                options: ["Компьютерын дэлгэц", "Гадаад санах ойд ямар нэг нэрээр хадгалагдсан мэдээллийн цогц", "Интернэтийн сүлжээ", "Вирус устгадаг программ"],
+                answer: 1,
+                explanation: "Файл гэдэг нь зураг, дуу, бичвэр гэх мэт бидний үүсгэсэн мэдээллийг хатуу дискэнд хадгалсан нэгж юм."
+            },
+            {
+                category: "Компьютер",
+                question: "Дараах өргөтгөлүүдээс аль нь зургийн файлын өргөтгөл вэ?",
+                options: [".docx", ".txt", ".jpg / .png", ".mp3"],
+                answer: 2,
+                explanation: ".jpg, .png, .bmp зэрэг нь зургийн файлын өргөтгөлүүд юм. Харин .docx нь Word-ийнх, .mp3 нь дууных байдаг."
+            },
+            {
+                category: "Компьютер",
+                question: "Гарын хурууны үндсэн байрлал (Home row) англи гарын хувьд аль үсгүүд дээр байрладаг вэ?",
+                options: ["QWER TYUI", "ASDF JKL;", "ZXCV BNM,", "1234 7890"],
+                answer: 1,
+                explanation: "Зөв хуруугаар бичихийн тулд зүүн гарыг A S D F, баруун гарыг J K L ; үсгүүд дээр байрлуулж эхэлдэг."
+            },
+            {
+                category: "Компьютер",
+                question: "Гарын хурууны үндсэн байрлал (Home row) крилл гарын хувьд аль үсгүүд дээр байрладаг вэ?",
+                options: ["ФЦУЖ ЭНГШ", "ЙЦУК ЕНГШ", "ЯВЭР ТЫУИ", "АСДФ ГХЖК"],
+                answer: 0,
+                explanation: "Монгол (Крилл) гараар шивэх үед зүүн гар Ф Ц У Ж, баруун гар Э Н Г Ш үсгүүд дээр байрладаг."
+            },
+            {
+                category: "Компьютер",
+                question: "Shift товчийг ямар үед ашигладаг вэ?",
+                options: ["Мөр шилжихэд", "Үсгийг томоор бичих болон товчлуур дээрх дээд талын тэмдэгтийг бичихэд", "Бичсэн зүйлээ устгахад", "Хоосон зай авахад"],
+                answer: 1,
+                explanation: "Shift товчийг дарангаа үсэг дарвал томоор бичигдэнэ, мөн тоон дээрх (! @ #) тэмдэгтүүдийг бичихэд ашиглана."
+            },
+            {
+                category: "Компьютер",
+                question: "Backspace товч ямар үүрэгтэй вэ?",
+                options: ["Мөр шилжүүлэх", "Текстийн курсороос зүүн гар тийш байгаа (өмнөх) тэмдэгтийг устгах", "Текстийн курсороос баруун гар тийш байгаа тэмдэгтийг устгах", "Бүх бичвэрийг хадгалах"],
+                answer: 1,
+                explanation: "Backspace товч нь бичиж байх үед алдаа гаргавал хойш ухарч устгах үүрэгтэй. (Delete товч баруун тийш устгана)."
+            },
+            {
+                category: "Компьютер",
+                question: "Enter товч ямар үүрэгтэй вэ?",
+                options: ["Хоосон зай авах", "Шинэ мөрнөөс эхэлж бичих буюу командыг баталгаажуулах", "Файлыг хаах", "Мэдээллийг хуулах"],
+                answer: 1,
+                explanation: "Enter товч нь Word дээр бичиж байхад шинэ догол мөр үүсгэх, эсвэл сонгосон командыг зөвшөөрч баталгаажуулдаг."
+            },
+            {
+                category: "Компьютер",
+                question: "Компьютер дээр сууж ажиллахдаа нүд болон дэлгэцийн хоорондох зай ойролцоогоор хэдэн см байх нь зөв вэ?",
+                options: ["10-20 см", "30-40 см", "50-70 см", "1 метр ба түүнээс дээш"],
+                answer: 2,
+                explanation: "Нүдээ хамгаалахын тулд дэлгэцнээс ойролцоогоор 50-70 см (гарын урттай ижил) зайд эгц харахаар суух хэрэгтэй."
+            },
+
+            // 3. Баримт бичиг боловсруулах технологи (15 асуулт)
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Баримт бичиг боловсруулах (текст шивэх, засварлах) зориулалттай программ аль нь вэ?",
+                options: ["MS Excel", "MS Paint", "MS Word", "MS PowerPoint"],
+                answer: 2,
+                explanation: "Microsoft Word программ нь захиа, тайлан, өргөдөл зэрэг төрөл бүрийн баримт бичиг үүсгэх, засварлах зориулалттай."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "MS Word программ дээр шинэ баримт бичиг (New document) үүсгэх команд аль нь вэ?",
+                options: ["File -> Open", "File -> New -> Blank document", "File -> Save", "File -> Print"],
+                answer: 1,
+                explanation: "Шинээр хоосон хуудас нээхийн тулд File цэсний New командыг сонгож Blank document дарна."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Бичиж буй баримт бичгээ анх удаа компьютерт хадгалахын тулд ямар команд ашиглах вэ?",
+                options: ["File -> Save As", "File -> Open", "File -> Close", "File -> Export"],
+                answer: 0,
+                explanation: "Анх удаа хадгалах үед баримтад нэр өгч, байршлыг нь зааж өгөхийн тулд Save As (Нэрлэж хадгалах) командыг ашиглана."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Үсгийн фонт (Font) өөрчлөхдөө аль бүлэг цэсийг ашигладаг вэ?",
+                options: ["Insert", "Home", "Layout", "View"],
+                answer: 1,
+                explanation: "Үсгийн хэлбэр, хэмжээ, өнгийг өөрчилдөг Font бүлэг команд нь Home цэсэнд байрладаг."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Сонгосон текстийг 'Тод' (Bold) болгох товчлуур дээр ямар үсэг байдаг вэ?",
+                options: ["I (Italic)", "U (Underline)", "B (Bold)", "S (Strikethrough)"],
+                answer: 2,
+                explanation: "B (Bold) товчлуур нь бичвэрийг тод хар болгож харагдуулна. Гарын хослол нь Ctrl + B."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Текстийн хэмжээг (Font size) ихэсгэж багасгахдаа ямар нэгжээр хэмждэг вэ?",
+                options: ["Сантиметр (cm)", "Пункт (pt)", "Миллиметр (mm)", "Пиксел (px)"],
+                answer: 1,
+                explanation: "Word программ дээр үсгийн хэмжээг pt (Point буюу пункт) нэгжээр илэрхийлдэг (жишээ нь 12 pt)."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Баримт бичигт зураг оруулахын тулд ямар цэсийг ашиглах вэ?",
+                options: ["Home -> Picture", "Design -> Picture", "Insert -> Pictures", "View -> Pictures"],
+                answer: 2,
+                explanation: "Insert (Оруулах) цэс нь баримт руу зураг, хүснэгт, дүрс зэргийг нэмэх үүрэгтэй."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Оруулсан зургийн хэмжээг өөрчлөхийн тулд яах ёстой вэ?",
+                options: ["Зурган дээр давхар товшино", "Зургийг сонгоход гадна талд гарах цэгүүдээс чирч татна", "Зургийг устгаад дахин оруулна", "Home цэснээс үсгийн хэмжээг ихэсгэнэ"],
+                answer: 1,
+                explanation: "Зураг дээр нэг дарахад хүрээ болон хэмжээ өөрчлөх цэгүүд гарч ирдэг бөгөөд тэдгээрээс хулганаар чирж томосгож/жижигрүүлнэ."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Текстийг мөрийн голд (Center) зэрэгцүүлэх гарын хослол (Shortcut) аль нь вэ?",
+                options: ["Ctrl + L", "Ctrl + R", "Ctrl + E", "Ctrl + J"],
+                answer: 2,
+                explanation: "Ctrl+E нь голлуулах (Center), Ctrl+L зүүн (Left), Ctrl+R баруун (Right), Ctrl+J хоёр тийш (Justify) зэрэгцүүлдэг."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Сонгосон үг, өгүүлбэрийг хуулах (Copy) гарын хослол аль нь вэ?",
+                options: ["Ctrl + V", "Ctrl + C", "Ctrl + X", "Ctrl + S"],
+                answer: 1,
+                explanation: "Ctrl + C (Copy) нь хуулах, Ctrl + V (Paste) нь буулгах үйлдэл юм."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Хийсэн үйлдлээ буцаах буюу Undo хийх гарын хослол юу вэ?",
+                options: ["Ctrl + Z", "Ctrl + Y", "Ctrl + P", "Ctrl + O"],
+                answer: 0,
+                explanation: "Хэрвээ санамсаргүй зүйл устгасан эсвэл алдаа гаргасан бол Ctrl + Z дарж өмнөх алхам руугаа буцдаг."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Бичсэн баримтаа цаасан дээр хэвлэх (Print) команд аль нь вэ?",
+                options: ["File -> Export", "File -> Print (Ctrl+P)", "File -> Share", "Home -> Paste"],
+                answer: 1,
+                explanation: "File цэсний Print командыг сонгож эсвэл гарын Ctrl + P товчийг дарж хэвлэнэ."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Жагсаалт үүсгэхдээ цэгэн (Bullets) эсвэл дугаарласан (Numbering) жагсаалтыг аль цэснээс сонгодог вэ?",
+                options: ["Insert", "Layout", "Home", "References"],
+                answer: 2,
+                explanation: "Жагсаалт үүсгэх (Bullets and Numbering) товчлуурууд нь Home цэсний Paragraph (Догол мөр) бүлэгт байрладаг."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Баримтад ямар нэг хэлбэр дүрс (Shape - жишээ нь сум, од, дөрвөлжин) оруулах команд аль нь вэ?",
+                options: ["Home -> Shapes", "Insert -> Shapes", "Design -> Shapes", "View -> Shapes"],
+                answer: 1,
+                explanation: "Insert (Оруулах) цэсний Shapes товчийг дарж олон төрлийн бэлэн дүрсүүдээс сонгож зурж болно."
+            },
+            {
+                category: "Баримт бичиг боловсруулах",
+                question: "Word программд текстийн доогуур зураас татах товчлуур аль нь вэ?",
+                options: ["B", "I", "U", "x²"],
+                answer: 2,
+                explanation: "U (Underline) үсэгтэй товч нь сонгосон текстийн доогуур зураас татдаг. (Ctrl+U)"
+            },
+
+            // 4. Зураг боловсруулах технологи (12 асуулт)
+            {
+                category: "Зураг боловсруулах",
+                question: "Компьютер дээр энгийн зураг зурах, засах зориулалттай Windows-ийн дагалдах программ аль нь вэ?",
+                options: ["MS Word", "MS Paint", "Calculator", "Notepad"],
+                answer: 1,
+                explanation: "MS Paint нь хүүхдүүд болон анхан шатны хэрэглэгчид зураг зурах, будах, засахад ашигладаг программ юм."
+            },
+            {
+                category: "Зураг боловсруулах",
+                question: "Paint программ дээр чөлөөт гараар (дуртай хэлбэрээрээ) зурахдаа ямар хэрэгсэл ашигладаг вэ?",
+                options: ["Fill with color (Будагч)", "Eraser (Баллуур)", "Pencil (Харандаа) эсвэл Brush (Бийр)", "Text (Бичвэр)"],
+                answer: 2,
+                explanation: "Pencil (Харандаа) эсвэл Brushes (Бийр) хэрэгслийг ашиглан хулганаараа чөлөөтэй зурж болно."
+            },
+            {
+                category: "Зураг боловсруулах",
+                question: "Битүү дүрсийн дотор талыг нэг өнгөөр дүүргэж будах хэрэгсэл аль нь вэ?",
+                options: ["Eraser (Баллуур)", "Fill with color (Будаг асгагч савны зурагтай)", "Color picker (Өнгө сорогч)", "Magnifier (Томруулагч)"],
+                answer: 1,
+                explanation: "Fill with color (Савтай будагны дүрс) хэрэгслээр битүү дүрсийн дотор дарж өнгөөр дүүргэдэг."
+            },
+            {
+                category: "Зураг боловсруулах",
+                question: "Paint программд дугуй (Circle) дүрс зурахдаа гажилтгүй, яг зөв бөөрөнхий зурахын тулд гарын аль товчийг дарж зурдаг вэ?",
+                options: ["Alt", "Ctrl", "Shift", "Enter"],
+                answer: 2,
+                explanation: "Дүрс зурахдаа Shift товчийг дарангаа зурвал зөв тойрог, зөв дөрвөлжин, эсвэл шулуун зураас зурж болдог."
+            },
+            {
+                category: "Зураг боловсруулах",
+                question: "Зурсан зургийнхаа илүүдэл хэсгийг эсвэл алдаатай зурсан хэсгийг арилгах хэрэгсэл аль нь вэ?",
+                options: ["Pencil", "Eraser (Баллуур)", "Select", "Text"],
+                answer: 1,
+                explanation: "Eraser (Баллуур) нь зургийг баллуурдаж арилгах зориулалттай."
+            },
+            {
+                category: "Зураг боловсруулах",
+                question: "Paint дээр зурж буй зурган дээрээ үг, өгүүлбэр (Текст) оруулахдаа ямар дүрстэй хэрэгслийг сонгодог вэ?",
+                options: ["'A' үсэгтэй товч (Text)", "Харандааны дүрс", "Томруулагчийн дүрс", "Сумны дүрс"],
+                answer: 0,
+                explanation: "Tools хэсэгт байрлах 'A' үсэгтэй товч нь зурган дээр текст бичих боломжийг олгодог."
+            },
+            {
+                category: "Зураг боловсруулах",
+                question: "Зургийн тодорхой хэсгийг тасдаж авах эсвэл зөөхийн тулд хамгийн түрүүнд ямар үйлдэл хийх ёстой вэ?",
+                options: ["Шууд Delete товч дарах", "Select (Сонгох) хэрэгслээр тухайн хэсгийг хүрээлж идэвхжүүлэх", "Өнгө өөрчлөх", "Файлаа хадгалах"],
+                answer: 1,
+                explanation: "Зургийн хэсгийг зөөх, хуулах, устгахын тулд эхлээд Select (Сонгох) хэрэгслээр тэр хэсгээ тэмдэглэж идэвхжүүлэх шаардлагатай."
+            },
+            {
+                category: "Зураг боловсруулах",
+                question: "Paint программд нарийн хэсгийг зурахын тулд дэлгэцээ ойртуулж (томруулж) харах хэрэгсэл аль нь вэ?",
+                options: ["Select", "Crop", "Magnifier (Томруулагч шил/Лупа)", "Resize"],
+                answer: 2,
+                explanation: "Magnifier хэрэгслийг ашиглан зургийн жижиг хэсгийг ойртуулж нарийвчлан харж, засах боломжтой."
+            },
+            {
+                category: "Зураг боловсруулах",
+                question: "Бэлэн дүрс ашиглан байшин зурахдаа дээврийг нь ямар дүрс ашиглаж зурвал тохиромжтой вэ?",
+                options: ["Дугуй дүрс (Oval)", "Гурвалжин дүрс (Triangle)", "Одот дүрс (Star)", "Муруй шугам (Curve)"],
+                answer: 1,
+                explanation: "Гурвалжин (Triangle) дүрс нь байшингийн дээвэр зурахад хамгийн тохиромжтой хэлбэр юм."
+            },
+            {
+                category: "Зураг боловсруулах",
+                question: "Зургийн цаасны (Canvas) хэмжээг өөрчлөхдөө хаанаас татдаг вэ?",
+                options: ["Дэлгэцийн дээд булангаас", "Цаасны баруун доод, баруун, эсвэл доод буланд байрлах жижиг цагаан дөрвөлжингөөс чирч татна", "Цаасны голоос нь татна", "Цаасны хэмжээг өөрчлөх боломжгүй"],
+                answer: 1,
+                explanation: "Зурах талбайн (цаасны) ирмэг болон буланд байрлах жижиг цагаан цэгүүдээс хулганаар чирж цаасны хэмжээг ихэсгэж, багасгадаг."
+            },
+            {
+                category: "Зураг боловсруулах",
+                question: "Paint программ дээр зурсан зургаа компьютерын арын фонон (Desktop Background) дээр тавих боломжтой юу?",
+                options: ["Боломжгүй", "Боломжтой (File -> Set as desktop background)", "Зөвхөн интернеттэй үед болно", "Зөвхөн хар цагаан зураг болно"],
+                answer: 1,
+                explanation: "Зургаа хадгалсны дараа File цэснээс Set as desktop background командыг сонгож дэлгэцийн зураг болгож болдог."
+            },
+            {
+                category: "Зураг боловсруулах",
+                question: "Paint-д өнгө сонгох хэсэгт Color 1 болон Color 2 байдаг. Color 2 (арын өнгө) нь ихэвчлэн юунд зориулагдсан байдаг вэ?",
+                options: ["Хэрэггүй тохиргоо", "Баллуураар арилгах үед цаанаас нь гарах өнгө буюу дэвсгэр өнгө", "Шууд бийрээр зурах өнгө", "Зөвхөн текст бичих өнгө"],
+                answer: 1,
+                explanation: "Color 1 нь зурах (foreground) өнгө, харин Color 2 нь дэвсгэр (background) өнгө бөгөөд баллуураар арилгахад Color 2-ын өнгө гарч ирдэг (ихэвчлэн цагаан байдаг)."
+            },
+
+            // 5. Цахим харилцаа (4 асуулт)
+            {
+                category: "Цахим харилцаа",
+                question: "Интернэт гэж юу вэ?",
+                options: ["Зөвхөн компьютер зардаг дэлгүүр", "Дэлхий даяарх сая сая компьютеруудыг холбосон асар том мэдээллийн сүлжээ", "Гар утасны программ", "Зөвхөн тоглоом тоглодог газар"],
+                answer: 1,
+                explanation: "Интернэт нь дэлхийн өнцөг булан бүрт байгаа компьютеруудыг хооронд нь холбож, мэдээлэл солилцох боломж олгодог сүлжээ юм."
+            },
+            {
+                category: "Цахим харилцаа",
+                question: "Вэб хөтөч (Web browser) программ аль нь вэ?",
+                options: ["Google Chrome, Microsoft Edge", "MS Word, MS Excel", "Paint, Calculator", "Windows, Linux"],
+                answer: 0,
+                category: "Цахим харилцаа",
+                explanation: "Вэб хөтөч нь интернэт дэх вэбсайтууд руу орж мэдээлэл үзэх зориулалттай программ юм."
+            },
+            {
+                category: "Цахим харилцаа",
+                question: "Интернэтээс мэдээлэл хайх (Search engine) зориулалттай систем аль нь вэ?",
+                options: ["Facebook", "Google.com", "YouTube", "MS Word"],
+                answer: 1,
+                explanation: "Google, Bing, Yahoo зэрэг нь интернэтээс түлхүүр үг ашиглан хэрэгтэй мэдээллээ хайж олох зориулалттай хайлтын системүүд юм."
+            },
+            {
+                category: "Цахим харилцаа",
+                question: "Цахим орчинд (Интернэтэд) аюулгүй байдлаа хамгаалахын тулд яах ёстой вэ?",
+                options: ["Өөрийн нууц үг (password)-ийг бусдад хэлж өгөх", "Танихгүй хүний явуулсан сэжигтэй линк, файлыг нээж үзэхгүй байх", "Гэрийн хаяг, утасны дугаараа нийтэд нээлттэй бичих", "Вирусны эсрэг программ устгах"],
+                answer: 1,
+                explanation: "Цахим орчинд хувийн мэдээллээ нууцлах, танихгүй холбоос дээр дарахгүй байх нь таныг цахим халдлагаас хамгаална."
+            }
+        ];
+
+        // State variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionCurrent = document.getElementById('question-current');
+        const questionCategory = document.getElementById('question-category');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+        
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreEl = document.getElementById('score');
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            scoreDisplay.classList.remove('hidden');
+            // Shuffle questions slightly within their categories or leave as is. Leaving as is for sequential flow based on blueprint.
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset UI for new question
+            answered = false;
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update Headers
+            questionText.innerText = `${currentQuestionIndex + 1}. ${currentQuestion.question}`;
+            questionCurrent.innerText = currentQuestionIndex + 1;
+            questionCategory.innerText = currentQuestion.category;
+            
+            // Update Progress bar
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Create options
+            currentQuestion.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:border-blue-500 font-medium text-gray-700';
+                btn.innerHTML = `<span class="inline-block w-6 font-bold text-blue-600">${String.fromCharCode(65 + index)}.</span> ${option}`;
+                btn.onclick = () => selectAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex, selectedBtn) {
+            if (answered) return; // Prevent multiple clicks
+            answered = true;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQuestion.answer;
+            const buttons = optionsContainer.children;
+
+            // Disable all buttons and show colors
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].disabled = true;
+                buttons[i].classList.remove('hover:border-blue-500');
+                
+                if (i === currentQuestion.answer) {
+                    // Correct answer -> Green
+                    buttons[i].classList.replace('border-gray-200', 'border-green-500');
+                    buttons[i].classList.replace('bg-gray-50', 'bg-green-50');
+                    buttons[i].innerHTML += ' <i class="fas fa-check-circle text-green-500 float-right mt-1"></i>';
+                } else if (i === selectedIndex && !isCorrect) {
+                    // Wrong answer selected -> Red
+                    buttons[i].classList.replace('border-gray-200', 'border-red-500');
+                    buttons[i].classList.replace('bg-gray-50', 'bg-red-50');
+                    buttons[i].innerHTML += ' <i class="fas fa-times-circle text-red-500 float-right mt-1"></i>';
+                } else {
+                    // Other options fade slightly
+                    buttons[i].classList.add('opacity-50');
+                }
+            }
+
+            // Update Score
+            if (isCorrect) {
+                score++;
+                scoreEl.innerText = score;
+                showFeedback(true, "Зөв хариулт!", currentQuestion.explanation);
+            } else {
+                showFeedback(false, "Буруу хариулт!", currentQuestion.explanation);
+            }
+
+            // Show next button
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, title, text) {
+            feedbackArea.classList.remove('hidden', 'bg-green-100', 'bg-red-100', 'text-green-800', 'text-red-800');
+            
+            if (isCorrect) {
+                feedbackArea.classList.add('bg-green-100', 'text-green-800');
+                feedbackIcon.innerHTML = '<i class="fas fa-check-circle text-green-600"></i>';
+            } else {
+                feedbackArea.classList.add('bg-red-100', 'text-red-800');
+                feedbackIcon.innerHTML = '<i class="fas fa-times-circle text-red-600"></i>';
+            }
+            
+            feedbackTitle.innerText = title;
+            feedbackText.innerText = text;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            scoreDisplay.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = score;
+            
+            const percentage = (score / quizData.length) * 100;
+            const msgEl = document.getElementById('result-message');
+            const iconEl = document.getElementById('result-icon');
+            
+            if (percentage >= 90) {
+                msgEl.innerText = "Маш сайн! Та Мэдээллийн технологийн хичээлийн мэдлэгээ бүрэн эзэмшжээ.";
+                msgEl.className = "text-lg font-medium p-4 rounded-lg mb-8 bg-green-100 text-green-800";
+                iconEl.className = "fas fa-medal text-6xl text-yellow-400 mb-4";
+            } else if (percentage >= 70) {
+                msgEl.innerText = "Сайн байна! Гэхдээ зарим сэдвээ дахин нэг сэргээж хараарай.";
+                msgEl.className = "text-lg font-medium p-4 rounded-lg mb-8 bg-blue-100 text-blue-800";
+                iconEl.className = "fas fa-thumbs-up text-6xl text-blue-500 mb-4";
+            } else if (percentage >= 50) {
+                msgEl.innerText = "Дунд зэрэг. Та хичээлүүдээ дахин сайн уншиж, давтах шаардлагатай байна.";
+                msgEl.className = "text-lg font-medium p-4 rounded-lg mb-8 bg-yellow-100 text-yellow-800";
+                iconEl.className = "fas fa-book-reader text-6xl text-yellow-500 mb-4";
+            } else {
+                msgEl.innerText = "Хангалтгүй. Багшаасаа асууж, хичээлүүдээ эхнээс нь маш сайн давтаарай.";
+                msgEl.className = "text-lg font-medium p-4 rounded-lg mb-8 bg-red-100 text-red-800";
+                iconEl.className = "fas fa-exclamation-triangle text-6xl text-red-500 mb-4";
+            }
+        }
+    </script>
+</body>
+</html>
